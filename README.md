@@ -6,9 +6,10 @@ WarmConnect is a free community platform that helps people pass winter essential
 
 Built for **Winter Hacks** (WeMakeDevs x AWS Builder Center, Bharat Builds Tour).
 
-- Live demo: `ADD LINK`
+- Live demo: `
+https://warmconnect-54avzi.amplify.app `
 - Demo video: `ADD YOUTUBE LINK`
-- Team: `ADD NAMES`
+- Team: `two bits (Niharika Chinnupati, Manaswini Pam)`
 
 ## The problem
 
@@ -22,7 +23,6 @@ Every winter, many people go without warm clothes while others have spare blanke
 - **Confirm handover:** the donor enters the receiver's code, which marks the item as given.
 - **Verified NGOs:** NGOs register, and an admin checks their details before they appear publicly.
 - **Donate money to NGOs:** the donate buttons open the donor's UPI app and pay the NGO directly. WarmConnect never holds or processes money.
-- **Cold-wave alert (optional):** a scheduled function checks tomorrow's forecast and emails donors when it will be very cold.
 - **Login (optional):** sign up, log in and log out with Amazon Cognito.
 
 ## Tech stack
@@ -33,20 +33,17 @@ Every winter, many people go without warm clothes while others have spare blanke
 | API | AWS Lambda with a Function URL (Node.js) |
 | Database | Amazon DynamoDB |
 | Login | Amazon Cognito (optional) |
-| Alerts | Amazon EventBridge Scheduler and Amazon SNS (optional) |
 | Hosting | AWS Amplify Hosting |
 
 ```
 React app  →  Lambda Function URL  →  DynamoDB
-                    ↑
-        EventBridge → cold-alert Lambda → SNS email
 ```
 
 ## Project structure
 
 ```
 frontend/   React app (this repo's root if pushed separately)
-backend/    index.mjs (API), coldalert.mjs (weather alert)
+backend/    index.mjs (API)
 aws/        dynamodb.sh, iam-policy.json
 GUIDE.md    step-by-step AWS setup
 ```
@@ -98,7 +95,7 @@ Open `http://localhost:5173`.
 
 ## Roadmap
 
-Amazon S3 for photos, token checks on the API, NGO needs lists with progress, matching by area and urgency, a map of pickup areas, and Hindi and Telugu support.
+Cold-wave alerts by email, Amazon S3 for photos, token checks on the API, NGO needs lists with progress, matching by area and urgency, a map of pickup areas, and Hindi and Telugu support.
 
 ## AI assistance
 
