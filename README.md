@@ -1,89 +1,109 @@
-# WarmConnect
+# ❄️ WarmConnect
 
-TODO: one or two lines on what WarmConnect does and who it's for.
+**Give what you don't need. Find what you do.**
 
-## Architecture
+WarmConnect is a free community platform that helps people pass winter essentials (blankets, sweaters, jackets) to neighbours who need them, and lets donors support verified NGOs directly.
 
-```
-React (Vite) frontend  ──►  AWS Lambda (Function URL)  ──►  DynamoDB
-        │
-        └──►  Amazon Cognito (sign-up / login)
-```
+Built for **Winter Hacks** (WeMakeDevs x AWS Builder Center, Bharat Builds Tour).
 
-| Part | Tech |
+- Live demo: `ADD LINK`
+- Demo video: `ADD YOUTUBE LINK`
+- Team: `ADD NAMES`
+
+## The problem
+
+Every winter, many people go without warm clothes while others have spare blankets and jackets sitting unused. There is no simple, free way to connect them, and people who want to give money to an NGO can't easily tell which ones are genuine.
+
+## What it does
+
+- **Donate items:** list a new or pre-loved item with a photo, category, condition, area and a public pickup spot. Items are always free.
+- **Discover:** search by item name and area, and filter by category, condition and new or pre-loved.
+- **Reserve safely:** one person can reserve an item, and two people can't claim it at once. The reservation gets a private 6-digit handover code and is held for 48 hours.
+- **Confirm handover:** the donor enters the receiver's code, which marks the item as given.
+- **Verified NGOs:** NGOs register, and an admin checks their details before they appear publicly.
+- **Donate money to NGOs:** the donate buttons open the donor's UPI app and pay the NGO directly. WarmConnect never holds or processes money.
+- **Cold-wave alert (optional):** a scheduled function checks tomorrow's forecast and emails donors when it will be very cold.
+- **Login (optional):** sign up, log in and log out with Amazon Cognito.
+
+## Tech stack
+
+| Layer | Technology |
 |---|---|
-| Frontend | React, Vite |
-| Backend | Node.js on AWS Lambda (`.mjs`), Lambda Function URL |
+| Frontend | React, Vite, React Router, plain CSS |
+| API | AWS Lambda with a Function URL (Node.js) |
 | Database | Amazon DynamoDB |
-| Authentication | Amazon Cognito user pool (SPA app client, no secret) |
-
-## Repositories
-
-- **Frontend:** `<link to frontend repo>`
-- **Backend:** https://github.com/niharikaInTech/warmconnect
-
-## Backend Structure
+| Login | Amazon Cognito (optional) |
+| Alerts | Amazon EventBridge Scheduler and Amazon SNS (optional) |
+| Hosting | AWS Amplify Hosting |
 
 ```
-.
-├── aws/
-│   ├── dynamodb.sh        # Creates the DynamoDB table(s)
-│   └── iam-policy.json    # IAM permissions for the Lambda
-└── backend/
-    ├── index.mjs          # Main Lambda handler (API)
-    └── coldalert.mjs      # Cold alert handler (TODO: describe)
+React app  →  Lambda Function URL  →  DynamoDB
+                    ↑
+        EventBridge → cold-alert Lambda → SNS email
 ```
 
-## Getting Started
+## Project structure
 
-### Prerequisites
+```
+frontend/   React app (this repo's root if pushed separately)
+backend/    index.mjs (API), coldalert.mjs (weather alert)
+aws/        dynamodb.sh, iam-policy.json
+GUIDE.md    step-by-step AWS setup
+```
 
-- Node.js 18+
-- An AWS account and the AWS CLI (`aws configure`)
+## Run it yourself
 
-### 1. Backend (AWS)
+**1. Backend (AWS):** follow `GUIDE.md`. In short, create a DynamoDB table named `WarmConnectItems` with partition key `id` (String), create a Lambda from `backend/index.mjs`, add an `ADMIN_KEY` environment variable, and create a Function URL with CORS allowing the headers `content-type` and `x-admin-key`.
 
-1. Create the table: `bash aws/dynamodb.sh`
-2. Attach `aws/iam-policy.json` to the Lambda execution role.
-3. Zip the `backend/` folder, upload it to a Lambda function, and set the handler to `index.handler`.
-4. Enable a **Function URL** and allow your frontend origin in its CORS settings.
-5. Set Lambda environment variables (TODO: list the ones your code reads, e.g. `TABLE_NAME`).
-
-### 2. Authentication (Cognito)
-
-1. Create a user pool and an app client of type **Single-page application** (no client secret).
-2. Enable `ALLOW_USER_SRP_AUTH` (and `ALLOW_USER_PASSWORD_AUTH` if the app uses it).
-3. Note the **User pool ID** and **Client ID**.
-
-### 3. Frontend
+**2. Frontend (your computer):**
 
 ```bash
+cd frontend
+cp .env.example .env     # then put your Function URL in VITE_API_URL
 npm install
-cp .env.example .env     # on Windows: copy .env.example .env
 npm run dev
 ```
 
-Edit `.env`:
+Open `http://localhost:5173`.
 
-```
-VITE_API_URL=https://your-lambda-function-url
-VITE_COGNITO_POOL_ID=ap-south-1_xxxxxxxxx
-VITE_COGNITO_CLIENT_ID=your-app-client-id
-```
+**3. Deploy:** connect the GitHub repo to AWS Amplify and add `VITE_API_URL` as an environment variable.
 
-The app runs at http://localhost:5173. Restart the dev server after changing `.env`.
+## API
 
-## Deployment
+| Method and path | Purpose |
+|---|---|
+| `GET /items` | List available and reserved items |
+| `POST /items` | Create an item |
+| `POST /items/{id}/reserve` | Reserve an item and receive a handover code |
+| `POST /items/{id}/give` | Confirm handover with the code |
+| `GET /ngos` | List verified NGOs |
+| `POST /ngos` | Apply as an NGO (starts as pending) |
+| `GET /admin/ngos` | List all NGOs (needs `x-admin-key`) |
+| `POST /admin/ngos/{id}/verify` or `reject` | Decide on an NGO (needs `x-admin-key`) |
 
-- **Frontend:** deploy to Vercel or Netlify and add the three `VITE_` variables in the project's Environment Variables settings. Add the deployed URL to Cognito's allowed callback URLs and to the Lambda's CORS settings.
-- **Backend:** re-upload the zip to Lambda after code changes.
+## Design decisions
 
-## Security Notes
+- **No double claims:** a DynamoDB conditional write allows a reservation only while an item is available or its hold has expired.
+- **Privacy:** the public feed shows an area and a public pickup spot, never an address, and handover codes are never returned by the public API.
+- **Trust for money:** only NGOs approved by an admin show donate buttons, and payments go straight from donor to NGO.
+- **Photos:** resized in the browser to a small JPEG before upload.
 
-- Never commit `.env`, access keys, or passwords.
-- Keep `.env` in `.gitignore`; only `.env.example` (with placeholders) is committed.
-- Use least-privilege IAM permissions, and restrict CORS to your own domain in production.
+## Known limitations
 
-## License
+- The admin page uses a shared secret key, not full admin accounts.
+- Login protects the Give page in the app only. The API does not check login tokens yet.
+- No rate limiting on handover code attempts.
+- Photos are stored in DynamoDB, which suits a demo. Amazon S3 would be the next step.
+- The Lambda currently runs with a broad role. A least-privilege policy (`aws/iam-policy.json`) should replace it.
 
-TODO: add a license or remove this section.
+## Roadmap
+
+Amazon S3 for photos, token checks on the API, NGO needs lists with progress, matching by area and urgency, a map of pickup areas, and Hindi and Telugu support.
+
+## AI assistance
+
+Parts of this project's code were written with AI assistance (Claude by Anthropic), then reviewed, tested and adapted by the team.
+
+## Licence
+
+MIT. Free to use and adapt.
