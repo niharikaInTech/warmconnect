@@ -8,7 +8,7 @@ Built for **Winter Hacks** (WeMakeDevs x AWS Builder Center, Bharat Builds Tour)
 
 - Live demo: `
 https://warmconnect-54avzi.amplify.app `
-- Demo video: `ADD YOUTUBE LINK`
+- Demo video: `https://youtu.be/cp_hY6_L08g?feature=shared`
 - Team: `two bits (Niharika Chinnupati, Manaswini Pam)`
 
 ## The problem
