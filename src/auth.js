@@ -15,11 +15,14 @@ export const signedInEmail = () =>
   });
 
 export const signUp = (email, password) =>
-  new Promise((ok, no) =>
-    pool.signUp(email, password, [new CognitoUserAttribute({ Name: "email", Value: email })], [], done(ok, no)));
+  new Promise((ok, no) => {
+    const username = crypto.randomUUID();
+    pool.signUp(username, password, [new CognitoUserAttribute({ Name: "email", Value: email })], [],
+      (err) => (err ? no(err) : ok(username)));
+  });
 
-export const confirm = (email, code) =>
-  new Promise((ok, no) => userFor(email).confirmRegistration(code, true, done(ok, no)));
+export const confirm = (username, code) =>
+  new Promise((ok, no) => userFor(username).confirmRegistration(code, true, done(ok, no)));
 
 export const signIn = (email, password) =>
   new Promise((ok, no) =>
