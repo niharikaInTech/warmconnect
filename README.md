@@ -55,7 +55,6 @@ GUIDE.md    step-by-step AWS setup
 **2. Frontend (your computer):**
 
 ```bash
-cd frontend
 cp .env.example .env     # then put your Function URL in VITE_API_URL
 npm install
 npm run dev
