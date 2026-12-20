@@ -18,12 +18,12 @@ export default function Login({ onSignedIn }) {
     setMsg("");
     try {
       if (mode === "signup") {
-        await signUp(email, password);
-        sessionStorage.setItem("pendingEmail", email);
+       const username = await signUp(email, password);
+       sessionStorage.setItem("pendingUser", username);
         setMode("confirm");
         setMsg("We emailed you a code. Enter it below.");
       } else if (mode === "confirm") {
-        await confirm(sessionStorage.getItem("pendingEmail") || email, code);
+       await confirm(sessionStorage.getItem("pendingUser"), code);
         setMode("login");
         setMsg("Email confirmed. You can log in now.");
       } else {
